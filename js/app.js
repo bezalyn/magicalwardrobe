@@ -16,12 +16,13 @@
   const chips = (name, options, on, kind = 'radio') => options.map(([v, label]) =>
     `<label class="chip"><input type="${kind}" name="${name}" value="${v}" ${(Array.isArray(on) ? on.includes(v) : on === v) ? 'checked' : ''}><span>${label}</span></label>`).join('');
   const names = o => { const n = o.map(i => i.name); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n.at(-1); };
-  const mirror = o => `<div class="mirror">${o.length
-    ? `<div class="worn" role="img" aria-label="${esc(names(o))}">${Logic.TYPES.map(t => {
-        const on = o.filter(i => i.type === t.id);
-        return on.length ? `<div class="w-${t.id}">${on.map(pic).join('')}</div>` : '';
-      }).join('')}</div>`
-    : '<p>Pick a piece and it will appear here.</p>'}</div>`;
+  /* The avatar wears the pieces in order, innermost first. The flat view is the fallback where 3D isn't available. */
+  const flat = o => `<div class="worn" role="img" aria-label="${esc(names(o))}">${Logic.TYPES.map(t => {
+    const on = o.filter(i => i.type === t.id);
+    return on.length ? `<div class="w-${t.id}">${on.map(pic).join('')}</div>` : '';
+  }).join('')}</div>`;
+  const still = (o, id) => `<div class="mirror"><canvas data-look="${esc(id)}" role="img" aria-label="Avatar wearing ${esc(names(o))}"></canvas></div>`;
+  const stage = '<div class="stage" id="stage"></div>';
   const pieces = look => look.pieces.map(id => items.find(i => i.id === id)).filter(Boolean);
   const isSample = x => x.id.startsWith('sample-');
 
@@ -63,10 +64,11 @@
     },
     mirror() {
       if (!items.length) return `<div class="empty">${emptyHanger}<h2>Add some clothes first</h2><p>Once you have a few pieces, you can try them on together here.</p>${starter}</div>`;
-      return `<div class="dressing"><div class="stand">${mirror(outfit)}
+      return `<div class="dressing"><div class="stand">${stage}
         <form class="save" id="save-look"><label class="field">Outfit name<input type="text" id="look-name" maxlength="60" autocomplete="off" value="${esc(lookName)}"></label>
         <button class="gold" type="submit" ${outfit.length ? '' : 'disabled hidden'}>${editingLook ? 'Save changes' : 'Save outfit'}</button>${outfit.length ? '<button type="button" class="link" data-do="take-off">Take it all off</button>' : ''}</form></div>
-        <div class="picker">${Logic.TYPES.map(t => {
+        <div class="picker">${outfit.length ? `<h3 id="layers-title">Layers, outermost first</h3><ol class="layers" aria-labelledby="layers-title">${[...outfit].reverse().map((i, n) => `<li><span>${esc(i.name)}</span>
+          <button type="button" class="link" data-out="${esc(i.id)}" aria-label="Move ${esc(i.name)} out" ${n ? '' : 'disabled'}>Out</button><button type="button" class="link" data-in="${esc(i.id)}" aria-label="Move ${esc(i.name)} in" ${n < outfit.length - 1 ? '' : 'disabled'}>In</button><button type="button" class="link" data-wear="${esc(i.id)}" aria-label="Take off ${esc(i.name)}">Take off</button></li>`).join('')}</ol>` : '<p class="hint">Tap pieces to dress her. Anything you add goes on top. Drag her to turn her around.</p>'}${Logic.TYPES.map(t => {
           const list = items.filter(i => i.type === t.id);
           return list.length ? `<h3>${t.many}</h3><div class="strip" data-strip="${t.id}">${list.map(i => `<button type="button" data-wear="${esc(i.id)}" aria-pressed="${outfit.some(o => o.id === i.id)}"><span class="pic">${pic(i)}</span><b>${esc(i.name)}</b></button>`).join('')}</div>` : '';
         }).join('')}</div></div>`;
@@ -75,7 +77,7 @@
       if (!looks.length) return `<div class="empty">${emptyHanger}<h2>No saved outfits yet</h2><p>Put pieces together in the mirror, or let the wardrobe surprise you, then save the ones you like.</p><div class="actions"><button type="button" class="gold" data-go="mirror">Go to the mirror</button><button type="button" class="plain" data-go="surprise">Surprise me</button></div></div>`;
       return `<h2>Saved outfits</h2><ul class="looks">${[...looks].sort((a, b) => b.created - a.created).map(l => {
         const on = pieces(l), gone = l.pieces.length - on.length;
-        return `<li>${on.length ? mirror(on) : '<div class="mirror"><p>All the pieces in this outfit have been removed.</p></div>'}<h3>${esc(l.name)}</h3>${gone && on.length ? `<p>${gone === 1 ? '1 piece has' : gone + ' pieces have'} been removed.</p>` : ''}
+        return `<li>${on.length ? still(on, l.id) : '<div class="mirror"><p>All the pieces in this outfit have been removed.</p></div>'}<h3>${esc(l.name)}</h3>${gone && on.length ? `<p>${gone === 1 ? '1 piece has' : gone + ' pieces have'} been removed.</p>` : ''}
           <div class="actions">${on.length ? `<button type="button" class="link" data-change="${esc(l.id)}" aria-label="Change ${esc(l.name)}">Change</button>` : ''}<button type="button" class="link" data-drop="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div></li>`;
       }).join('')}</ul>`;
     },
@@ -83,18 +85,51 @@
       const asks = `<div class="asks"><fieldset><legend>What’s it for?</legend><div class="chips">${chips('occasion', [['', 'Anything'], ...Logic.OCCASIONS], ask.occasion)}</div></fieldset>
         <fieldset><legend>What’s the weather?</legend><div class="chips">${chips('weather', Logic.WEATHER, ask.weather)}</div></fieldset></div>`;
       if (idea?.missing) return `<div class="empty"><h2>The wardrobe needs a little more</h2><p>Add at least one dress, or a top and a bottom, and it can put an outfit together for you.</p>${starter}</div>`;
-      if (idea) return `<div class="surprise"><h2>How about this?</h2>${mirror(idea.outfit)}<p class="worn-list">${esc(names(idea.outfit))}.${idea.relaxed ? ' Not everything here matches what you asked for, but it’s the closest you have.' : ''}</p>
+      if (idea) return `<div class="surprise"><h2>How about this?</h2>${stage}<p class="worn-list">${esc(names(idea.outfit))}.${idea.relaxed ? ' Not everything here matches what you asked for, but it’s the closest you have.' : ''}</p>
         <div class="actions" style="justify-content:center"><button type="button" class="gold big" data-do="surprise">Another one</button><button type="button" class="plain" data-do="keep-idea">Save outfit</button><button type="button" class="plain" data-do="adjust">Change it in the mirror</button></div>${asks}</div>`;
       return `<div class="surprise" style="align-content:center;min-height:90%"><h2>Let the wardrobe choose</h2><p>Close the doors, and something you own will be waiting when they open.</p>${asks}<button type="button" class="gold big" data-do="surprise">Surprise me</button></div>`;
     }
   };
+  /* ---------- the 3D stage: one canvas that stays put while the screen around it is redrawn ---------- */
+  const doll = document.createElement('canvas'), turner = document.createElement('div');
+  doll.id = 'doll'; doll.tabIndex = 0; doll.setAttribute('role', 'img');
+  turner.className = 'turn'; turner.innerHTML = '<button type="button" data-turn="-1" aria-label="Turn left">←</button><button type="button" data-turn="1" aria-label="Turn right">→</button>';
+  let angle = 0.35, paintDoll = null, job = 0, spin = 0, glide = 0;
+  const turnTo = a => { angle = a; if (paintDoll) paintDoll(a); };
+  function coast() { cancelAnimationFrame(glide); if (calm.matches) return; const step = () => { spin *= 0.94; if (Math.abs(spin) < 0.001) return; turnTo(angle + spin); glide = requestAnimationFrame(step); }; step(); }
+  function swing(by) { cancelAnimationFrame(glide); if (calm.matches) { turnTo(angle + by); return; } const from = angle, t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 350); turnTo(from + by * (1 - (1 - k) ** 3)); if (k < 1) glide = requestAnimationFrame(step); }; glide = requestAnimationFrame(step); }
+  doll.addEventListener('pointerdown', e => {
+    cancelAnimationFrame(glide); doll.setPointerCapture(e.pointerId); let x = e.clientX; spin = 0;
+    const move = m => { spin = (m.clientX - x) * 0.011; x = m.clientX; turnTo(angle + spin); };
+    const end = () => { doll.removeEventListener('pointermove', move); doll.removeEventListener('pointerup', end); doll.removeEventListener('pointercancel', end); coast(); };
+    doll.addEventListener('pointermove', move); doll.addEventListener('pointerup', end); doll.addEventListener('pointercancel', end);
+  });
+  doll.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); swing(d * Math.PI / 6); } });
+  turner.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); swing(b.dataset.turn * Math.PI / 4); } });
+  async function dress(on) {
+    const mine = ++job, box = $('stage'); if (!box) return;
+    box.append(doll, turner); doll.setAttribute('aria-label', (on.length ? `Avatar wearing ${names(on)}.` : 'Avatar.') + ' Use the left and right arrow keys to turn.');
+    box.classList.add('loading');
+    try { const p = await Avatar.show(doll, on, () => angle); if (mine === job) { paintDoll = p; p(angle); } }
+    catch { if (mine === job) box.innerHTML = on.length ? flat(on) : '<p>This browser can’t show the 3D avatar. Pieces you pick will appear here as pictures.</p>'; }
+    if (mine === job) box.classList.remove('loading');
+  }
+  async function dressLooks() {
+    for (const c of inside.querySelectorAll('canvas[data-look]')) {
+      const l = looks.find(x => x.id === c.dataset.look); if (!l || !c.isConnected) return;
+      try { await Avatar.show(c, pieces(l), 0.35); } catch { c.parentNode.innerHTML = flat(pieces(l)); }
+    }
+  }
+  addEventListener('resize', () => { clearTimeout(dress.timer); dress.timer = setTimeout(() => { if ($('stage') && doll.isConnected) dress(view === 'mirror' ? outfit : idea.outfit); else dressLooks(); }, 150); });
+
   function draw(top) {
     const y = inside.scrollTop, strips = {}, a = document.activeElement;
     inside.querySelectorAll('[data-strip]').forEach(s => { strips[s.dataset.strip] = s.scrollLeft; });
-    const f = inside.contains(a) && (a.dataset.wear ? `[data-wear="${CSS.escape(a.dataset.wear)}"]` : a.id ? '#' + a.id : a.name ? `[name="${a.name}"][value="${a.value}"]` : null);
+    const f = inside.contains(a) && (a === doll ? '#doll' : a.dataset.wear ? `[data-wear="${CSS.escape(a.dataset.wear)}"]` : a.dataset.out ? `[data-out="${CSS.escape(a.dataset.out)}"]` : a.dataset.in ? `[data-in="${CSS.escape(a.dataset.in)}"]` : a.id ? '#' + a.id : a.name ? `[name="${a.name}"][value="${a.value}"]` : null);
     inside.innerHTML = screens[view]();
     inside.querySelectorAll('[data-strip]').forEach(s => { s.scrollLeft = strips[s.dataset.strip] || 0; });
     inside.scrollTop = top ? 0 : y;
+    if ($('stage')) dress(view === 'mirror' ? outfit : idea.outfit); else if (view === 'looks') dressLooks();
     if (f) inside.querySelector(f)?.focus({ preventScroll: true });
     document.querySelectorAll('nav button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   }
@@ -108,7 +143,7 @@
     busy = true; recent = [...recent, Logic.key(next.outfit)].slice(-6);
     cabinet.classList.add('shut', 'busy');
     await wait(calm.matches ? 0 : 1000);
-    idea = next; view = 'surprise'; draw(true);
+    idea = next; view = 'surprise'; angle = 0.35; draw(true);
     cabinet.classList.remove('shut', 'busy'); busy = false;
     inside.focus({ preventScroll: true });
   }
@@ -241,6 +276,7 @@
     else if (d.go) go(d.go);
     else if (d.edit) openPiece(items.find(i => i.id === d.edit));
     else if (d.wear) { outfit = Logic.toggle(outfit, items.find(i => i.id === d.wear)); draw(); }
+    else if (d.out || d.in) { outfit = Logic.shift(outfit, d.out || d.in, d.out ? 1 : -1); draw(); }
     else if (d.change) { const l = looks.find(x => x.id === d.change); editingLook = l; lookName = l.name; outfit = pieces(l); go('mirror'); }
     else if (d.drop) {
       const l = looks.find(x => x.id === d.drop);

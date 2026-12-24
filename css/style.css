@@ -87,22 +87,34 @@ select{min-height:44px;border:0;border-bottom:1px solid var(--line);border-radiu
 .empty .actions{justify-content:center;margin-top:.5rem}
 
 /* The mirror */
-.dressing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1rem}
+.dressing{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
 .stand{display:contents}
-.mirror{width:min(100%,340px);margin:0 auto;aspect-ratio:3/4.3;border:1px solid var(--ink);overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:5%}
-.stand .mirror{position:sticky;top:0;align-self:start}
-.stand .save{order:3;grid-column:1/-1}
+.stage,.mirror{background:radial-gradient(90% 60% at 50% 42%,#dcdfe6,#a9aebb);overflow:hidden}
+.stage{position:relative;width:100%;height:min(60dvh,600px)}
+.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.stage canvas:focus-visible{outline-offset:-3px}
+.stage.loading canvas{opacity:.75}
+.turn{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;pointer-events:none}
+.turn button{pointer-events:auto;width:48px;height:48px;border:0;background:none;font-size:1.25rem}.turn button:hover{color:var(--blue)}
+.mirror{width:100%;aspect-ratio:3/5;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}
+.mirror canvas{width:100%;height:100%;display:block}
+.stage>.worn,.mirror>.worn{padding:5%}
+.layers{list-style:none;margin:0 0 1.4rem;padding:0;border-top:1px solid var(--line)}
+.layers li{display:flex;align-items:center;gap:0 1rem;border-bottom:1px solid var(--line)}.layers span{flex:1;overflow-wrap:anywhere}
+button:disabled{opacity:.35;cursor:default}
+.surprise .stage{max-width:420px}
 .worn{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.62fr);gap:5px;grid-template-areas:"coat top acc" "coat bottom acc" ". shoes ."}
 .worn:not(:has(.w-outerwear,.w-accessory)){grid-template-columns:0 minmax(0,1fr) 0;gap:5px 0}
 .worn>div{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:0}
 .worn img,.worn svg{flex:0 1 auto;width:100%;height:100%;min-height:0;object-fit:contain}
 .w-top{grid-area:top}.w-bottom{grid-area:bottom}.w-dress{grid-row:1/3;grid-column:2}.w-outerwear{grid-area:coat}.w-shoes{grid-area:shoes}.w-accessory{grid-area:acc}
-.mirror p{text-align:center;color:var(--soft);padding:0 8%}
+.mirror p,.stage p{text-align:center;color:var(--soft);padding:0 8%}
 .save{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
 .field{display:grid;gap:.25rem}
 input[type=text]{min-height:44px;width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;padding:.3rem 0;font-size:1rem}
 input::placeholder{color:#767676}
 .save .field{flex:1 1 10rem;max-width:16rem}
+.picker .hint{margin:0 0 1.2rem}
 .picker h3{margin:0 0 .4rem;font-weight:400;color:var(--soft)}
 .strip{display:flex;gap:12px;overflow-x:auto;padding:3px 3px 16px;margin:0 -3px;scroll-snap-type:x proximity}
 .strip button{flex:0 0 92px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;line-height:1.3;font-size:.8125rem}
@@ -110,11 +122,10 @@ input::placeholder{color:#767676}
 .strip button[aria-pressed=true] .pic{box-shadow:0 0 0 2px var(--blue)}
 .strip button[aria-pressed=true] b{color:var(--blue)}
 .strip b{display:block;padding-top:.35rem;overflow-wrap:anywhere}
-@media(min-width:800px){.dressing{grid-template-columns:340px minmax(0,1fr);gap:3.5rem}.stand{display:block;position:sticky;top:0;align-self:start}.stand .mirror{position:static}.save{margin-top:1rem}}
+@media(min-width:800px){.dressing{grid-template-columns:380px minmax(0,1fr);gap:3.5rem}.stand{display:block;position:sticky;top:0;align-self:start}.stand .stage{position:relative;top:0;margin:0;width:100%;height:min(60dvh,600px)}.save{margin-top:1rem}}
 
 /* Saved outfits */
 .looks{list-style:none;margin:1.2rem auto 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2rem 20px}
-.looks .mirror{width:100%;border-color:var(--line)}
 .looks h3{margin-top:.6rem;font-weight:400;overflow-wrap:anywhere}.looks .actions{gap:0 1.2rem}
 .looks .link{color:var(--soft)}.looks .link:hover{color:var(--blue)}
 @media(max-width:799px){.looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 12px}}
@@ -149,3 +160,5 @@ dialog legend{margin-bottom:.2rem;font-weight:600}.field{font-weight:600}.field 
 #toast button{min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:480px){.gold,.quiet{padding-inline:.7rem}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}nav{grid-template-columns:repeat(4,auto);justify-content:space-between;font-size:.875rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Phone: the avatar stays in view while you pick, and saving comes after. */
+@media(max-width:799px){.stand .stage{position:sticky;top:-1.4rem;z-index:2;height:44dvh;width:auto;margin:-1.4rem calc(var(--side)*-1) 0}.stand .save{order:3}.picker .hint{margin-bottom:1rem}}

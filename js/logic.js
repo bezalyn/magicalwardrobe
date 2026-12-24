@@ -27,7 +27,7 @@ const Logic = (() => {
   const SEASONS = [['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']];
   const OCCASIONS = [['everyday', 'Everyday'], ['work', 'Work'], ['dressy', 'Dressy'], ['active', 'Active']];
   const WEATHER = [['any', 'Any weather', []], ['hot', 'Hot', ['summer']], ['mild', 'Mild', ['spring', 'autumn']], ['cold', 'Cold', ['winter']]];
-  const MAX_ACCESSORIES = 3;
+  const MAX_ACCESSORIES = 3, MAX_LAYERS = 3;
 
   const type = id => TYPES.find(t => t.id === id);
   const colour = id => COLOURS.find(c => c.id === id) || COLOURS[2];
@@ -38,19 +38,18 @@ const Logic = (() => {
     (!f.colour || i.colour === f.colour) &&
     (!f.season || suits(i.seasons, [f.season])));
 
-  /* Puts a piece on or takes it off. A dress and a top/bottom replace each other. */
+  /* Puts a piece on (outermost) or takes it off. Clothes can go over each other; the order is the order of the layers. */
   function toggle(outfit, item) {
     if (outfit.some(i => i.id === item.id)) return outfit.filter(i => i.id !== item.id);
-    let rest = outfit;
-    if (item.type === 'accessory') {
-      const worn = outfit.filter(i => i.type === 'accessory');
-      if (worn.length >= MAX_ACCESSORIES) rest = outfit.filter(i => i !== worn[0]);
-    } else {
-      const out = item.type === 'dress' ? ['dress', 'top', 'bottom']
-        : item.type === 'top' || item.type === 'bottom' ? [item.type, 'dress'] : [item.type];
-      rest = outfit.filter(i => !out.includes(i.type));
-    }
-    return [...rest, item];
+    const worn = outfit.filter(i => i.type === item.type), limit = item.type === 'shoes' ? 1 : item.type === 'accessory' ? MAX_ACCESSORIES : MAX_LAYERS;
+    return [...(worn.length >= limit ? outfit.filter(i => i !== worn[0]) : outfit), item];
+  }
+  /* Moves a piece one layer out (+1) or in (-1). */
+  function shift(outfit, id, by) {
+    const o = [...outfit], a = o.findIndex(i => i.id === id), b = a + by;
+    if (a < 0 || b < 0 || b >= o.length) return outfit;
+    [o[a], o[b]] = [o[b], o[a]];
+    return o;
   }
 
   function pairScore(a, b) {
@@ -120,6 +119,6 @@ const Logic = (() => {
   }
   const makeBackup = (items, looks) => JSON.stringify({ app: 'magical-wardrobe', version: 1, items, looks });
 
-  return { TYPES, COLOURS, SEASONS, OCCASIONS, WEATHER, MAX_ACCESSORIES, type, colour, filter, toggle, suggest, key, unseen, readBackup, makeBackup };
+  return { TYPES, COLOURS, SEASONS, OCCASIONS, WEATHER, MAX_ACCESSORIES, type, colour, filter, toggle, shift, suggest, key, unseen, readBackup, makeBackup };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

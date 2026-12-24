@@ -8,14 +8,20 @@ test('filter: untagged pieces suit every season', () => {
   assert.deepEqual(L.filter(items, { type: 'top', season: 'winter' }).map(i => i.id), ['b']);
   assert.deepEqual(L.filter(items, { colour: 'red' }).map(i => i.id), ['a']);
 });
-test('toggle: a dress replaces top and bottom, and the reverse', () => {
+test('toggle: clothes layer over each other in the order they go on', () => {
   let o = [];
-  for (const i of [it('t', 'top'), it('b', 'bottom'), it('s', 'shoes')]) o = L.toggle(o, i);
-  o = L.toggle(o, it('d', 'dress'));
-  assert.deepEqual(o.map(i => i.id), ['s', 'd']);
-  o = L.toggle(o, it('t', 'top'));
-  assert.deepEqual(o.map(i => i.id), ['s', 't']);
-  assert.deepEqual(L.toggle(o, it('t', 'top')).map(i => i.id), ['s']);
+  for (const i of [it('t', 'top'), it('b', 'bottom'), it('d', 'dress'), it('t2', 'top')]) o = L.toggle(o, i);
+  assert.deepEqual(o.map(i => i.id), ['t', 'b', 'd', 't2']);
+  assert.deepEqual(L.toggle(o, it('b', 'bottom')).map(i => i.id), ['t', 'd', 't2']);
+});
+test('toggle: new shoes replace the old pair, and a fourth top replaces the first', () => {
+  let o = [];
+  for (const i of [it('s1', 'shoes'), it('s2', 'shoes'), it('1', 'top'), it('2', 'top'), it('3', 'top'), it('4', 'top')]) o = L.toggle(o, i);
+  assert.deepEqual(o.map(i => i.id), ['s2', '2', '3', '4']);
+});
+test('shift: moves a piece one layer, and stops at the ends', () => {
+  const o = [it('a', 'top'), it('b', 'top'), it('c', 'top')], ids = x => x.map(i => i.id).join('');
+  assert.equal(ids(L.shift(o, 'a', 1)), 'bac'); assert.equal(ids(L.shift(o, 'a', -1)), 'abc'); assert.equal(ids(L.shift(o, 'c', 1)), 'abc');
 });
 test('toggle: a fourth accessory replaces the first', () => {
   let o = [];
@@ -61,4 +67,11 @@ test('closet: pieces are valid, unique, and their pictures exist', () => {
 test('closet: a removed or edited piece is not added again', () => {
   const a = it('a', 'top'), b = it('b', 'top'), c = it('c', 'top');
   assert.deepEqual(L.unseen([a, b, c], [{ ...b, name: 'Edited' }], ['a']).map(i => i.id), ['c']);
+});
+test('models: every built-in piece has its 3D files', () => {
+  const C = require('../js/closet.js'), fs = require('node:fs'), path = require('node:path');
+  const M = new Function(fs.readFileSync(path.join(__dirname, '../js/models.js'), 'utf8') + ';return MODELS')();
+  for (const c of C) for (const e of ['bin', 'webp']) assert.ok(fs.existsSync(path.join(__dirname, '../models', `${M.worn[c.id]}.${e}`)), c.id);
+  for (const b of M.backs) assert.ok(fs.existsSync(path.join(__dirname, '../models', `${b}-back.webp`)));
+  for (const s of Object.keys(M.stock)) assert.ok(fs.existsSync(path.join(__dirname, '../models', `stock-${s}.bin`)));
 });

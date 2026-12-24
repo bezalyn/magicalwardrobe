@@ -16,10 +16,11 @@
 - `js/closet.js`, `photos/`: the clothes that come with the site, added once to each browser.
 - `js/store.js`: saves to IndexedDB, falls back to memory with a warning.
 - `js/art.js`: drawn garments and hangers.
+- `js/avatar.js`, `js/models.js`, `models/`: the 3D avatar and clothes. See `docs/avatar.md`.
 - `js/app.js`: the screens.
 
 ## Rules
-- Clothes types: top, bottom, dress, outerwear, shoes, accessory. A dress replaces a top and bottom.
+- Clothes types: top, bottom, dress, outerwear, shoes, accessory. Clothes can be layered in any order: up to 3 of each type, 1 pair of shoes, 3 accessories. The order of an outfit's pieces is the order of its layers, innermost first.
 - No season or occasion ticked means "any".
 - Suggestions prefer matching pieces, and say so when they had to use something else.
 - Photos are shrunk to 900px before saving. A photo is optional: a drawing in the chosen colour stands in.

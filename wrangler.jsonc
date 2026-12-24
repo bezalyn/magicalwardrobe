@@ -1,0 +1,8 @@
+{
+  // Cloudflare serves this folder as it is. There is no build step.
+  "name": "magicalwardrobe",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": true,
+  "workers_dev": true,
+  "assets": { "directory": "." }
+}

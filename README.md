@@ -5,10 +5,10 @@ A digital closet for your own clothes. Add your pieces, put outfits together, or
 Your clothes and photos are saved only in your browser on the device you use. They are never uploaded to this repo. Use **Backup** in the app to save a copy or move to another device.
 
 ## Previews and going live
-Hosted on Cloudflare Pages, with no build command and output directory `/`.
+Hosted on Cloudflare Workers, with no build command. `wrangler.jsonc` holds the settings and `.assetsignore` lists files that stay off the site.
 
-- `main` is the live site.
-- Every other branch gets its own preview address, `https://<branch>.<project>.pages.dev`.
+- `main` is the live site: https://magicalwardrobe.bezalynart.workers.dev
+- Every other branch gets its own preview address, usually `https://<branch>-magicalwardrobe.bezalynart.workers.dev`.
 - Changes go to a branch first and are merged into `main` only when the owner asks. `CLAUDE.md` tells Claude to work this way.
 
 ## Work on it

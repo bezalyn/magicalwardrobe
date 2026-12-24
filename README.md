@@ -14,4 +14,4 @@ Hosted on Cloudflare Workers, with no build command. `wrangler.jsonc` holds the 
 ## Work on it
 There is nothing to install or build. Open `index.html` in a browser. Run the tests with `node --test tests/logic.test.js`.
 
-Fonts: Elsie and Alegreya Sans, both under the SIL Open Font License.
+Font: IBM Plex Mono, under the SIL Open Font License.

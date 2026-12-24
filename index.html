@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Magical Wardrobe</title>
-<meta name="claude:search" content="A digital closet for your own clothes. Add pieces with photos, filter them by type, colour and season, put outfits together in a mirror, save looks, and press Surprise me for an outfit idea. A painted ruby wardrobe with gold flowers whose doors swing open. Also known as an outfit planner or closet organiser.">
+<meta name="claude:search" content="A digital closet for your own clothes. Add pieces with photos, filter them by type, colour and season, put outfits together in a mirror, save looks, and press Surprise me for an outfit idea. A clean white page with thin black lines, where plain wardrobe doors swing open. Also known as an outfit planner or closet organiser.">
 <meta name="description" content="A digital closet for your own clothes: add your pieces, build outfits, or let the wardrobe surprise you.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c4a45">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/elsie-swash-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -20,12 +20,11 @@
   </div>
 </header>
 
-<div class="cabinet" id="cabinet">
+<div class="cabinet shut" id="cabinet">
   <main class="inside" id="inside" tabindex="-1"></main>
-  <div class="door left" aria-hidden="true"><div class="face"></div><div class="back"></div></div>
-  <div class="door right" aria-hidden="true"><div class="face"></div><div class="back"></div></div>
+  <div class="door left" aria-hidden="true"></div>
+  <div class="door right" aria-hidden="true"></div>
   <button type="button" id="open-doors"><span>Open the wardrobe</span></button>
-  <div id="sparkles" aria-hidden="true"></div>
 </div>
 
 <nav aria-label="Wardrobe drawers">

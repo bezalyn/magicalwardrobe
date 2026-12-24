@@ -14,7 +14,7 @@
 ## Parts
 - `js/logic.js`: pure rules (filtering, suggestions, backup checks). Tested by `node --test`.
 - `js/store.js`: saves to IndexedDB, falls back to memory with a warning.
-- `js/art.js`: drawn garments and door decoration.
+- `js/art.js`: drawn garments and hangers.
 - `js/app.js`: the screens.
 
 ## Rules
@@ -24,3 +24,6 @@
 - Photos are shrunk to 900px before saving. A photo is optional: a drawing in the chosen colour stands in.
 - Deleting a piece keeps saved outfits, minus that piece. Deletes can be undone.
 - Restoring a backup adds to what is there and never deletes.
+
+## Look
+Clean and minimal, related to the owner's portfolio: white page, near-black IBM Plex Mono, hairlines, one blue (#1f3fd6) for what's selected or focused. The clothes are the only colour. The opening doors are the one bit of magic.

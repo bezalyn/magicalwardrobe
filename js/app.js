@@ -101,14 +101,6 @@
   const openDoors = () => cabinet.classList.remove('shut');
   function go(v) { if (busy) return; if ($('toast').querySelector('button').hidden) $('toast').hidden = true; view = v; openDoors(); draw(true); }
 
-  function sparkle() {
-    if (calm.matches) return;
-    $('sparkles').innerHTML = Array.from({ length: 26 }, (_, n) => {
-      const r = n / 26 * 6.283, d = 110 + Math.random() * 240;
-      return `<i style="--x:${Math.round(Math.cos(r) * d)}px;--y:${Math.round(Math.sin(r) * d)}px;--s:${10 + Math.round(Math.random() * 16)}px;--d:${Math.round(Math.random() * 300)}ms"></i>`;
-    }).join('');
-    setTimeout(() => { $('sparkles').innerHTML = ''; }, 1800);
-  }
   async function surprise() {
     if (busy) return;
     const next = Logic.suggest(items, { ...ask, avoid: recent });
@@ -116,7 +108,7 @@
     busy = true; recent = [...recent, Logic.key(next.outfit)].slice(-6);
     cabinet.classList.add('shut', 'busy');
     await wait(calm.matches ? 0 : 1000);
-    idea = next; view = 'surprise'; draw(true); sparkle();
+    idea = next; view = 'surprise'; draw(true);
     cabinet.classList.remove('shut', 'busy'); busy = false;
     inside.focus({ preventScroll: true });
   }
@@ -181,7 +173,7 @@
       const img = new Image(); img.src = url; await img.decode();
       const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-      const x = c.getContext('2d'); x.fillStyle = '#f3dfe0'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
       return c.toDataURL('image/jpeg', 0.84);
     } finally { URL.revokeObjectURL(url); }
   }
@@ -273,8 +265,6 @@
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
   /* ---------- start ---------- */
-  cabinet.classList.add('shut');
-  document.querySelectorAll('.door .face').forEach(f => { f.innerHTML = Art.door(); });
   (async () => {
     saving = await Store.open();
     try { [items, looks] = await Promise.all([Store.all('items'), Store.all('looks')]); } catch { saving = false; }

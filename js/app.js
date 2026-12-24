@@ -264,6 +264,15 @@
   $('add').addEventListener('click', () => openPiece());
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
+  /* A photo that fails to load (a dropped connection) gets two more tries. */
+  document.addEventListener('error', e => {
+    const t = e.target, n = Number(t.dataset?.tries || 0);
+    if (t.tagName !== 'IMG' || n >= 2 || t.src.startsWith('data:')) return;
+    t.dataset.tries = n + 1;
+    const src = t.src.split('?')[0];
+    setTimeout(() => { t.src = `${src}?try=${n + 1}`; }, 600 * (n + 1));
+  }, true);
+
   /* ---------- start ---------- */
   (async () => {
     saving = await Store.open();

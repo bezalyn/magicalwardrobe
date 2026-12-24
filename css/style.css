@@ -1,7 +1,7 @@
 /* White page, black hairlines, one blue. The clothes are the colour. */
 @font-face{font-family:"Plex Mono";src:url(../fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(../fonts/plex-mono-600.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:light;--bg:#fff;--ink:#161616;--soft:#666;--line:#d4d4d4;--tile:#f5f5f5;--blue:#1f3fd6;--side:clamp(16px,4vw,56px)}
+:root{color-scheme:light;--bg:#fff;--ink:#161616;--soft:#666;--line:#d4d4d4;--tile:#fff;--blue:#1f3fd6;--side:clamp(16px,4vw,56px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden}
@@ -66,15 +66,18 @@ nav button[aria-current]{color:var(--ink);box-shadow:inset 0 3px var(--blue)}
 .chip input:focus-visible+span,.swatch input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
 select{min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);padding:.3rem .2rem;max-width:100%}
 .rail,.shelf{list-style:none;margin:0 auto 2.2rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 20px}
-.rail li{position:relative;padding-top:24px}
+.rail li{position:relative;padding-top:23px}
 .rail li::before{content:"";position:absolute;top:7px;left:-20px;right:0;height:1px;background:var(--ink)}
 .rail{overflow:clip;overflow-clip-margin:0px}
 .hanger{position:absolute;top:0;left:50%;width:60px;margin-left:-30px;z-index:1;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
 .garment{width:100%;border:0;background:none;padding:0;display:block;text-align:left}
 .pic{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--tile)}
 .shelf .pic{aspect-ratio:1}
-.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.pic svg{width:100%;height:100%;display:block;padding:12%}
+/* Photos show whole: clothes hang from the top, shoes and bags stand on the bottom. */
+.pic img{width:100%;height:100%;object-fit:contain;object-position:50% 0;display:block}
+.shelf .pic img{object-position:50% 100%}
+.strip .pic img{object-position:50% 50%}
+.pic svg{width:100%;height:100%;display:block;padding:5% 9%}
 .garment b{display:block;padding-top:.45rem;font-size:.875rem;line-height:1.35;overflow-wrap:anywhere}
 .garment:hover b{text-decoration:underline;text-underline-offset:4px}
 .note{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;margin-bottom:1rem;color:var(--soft)}
@@ -90,6 +93,7 @@ select{min-height:44px;border:0;border-bottom:1px solid var(--line);border-radiu
 .stand .mirror{position:sticky;top:0;align-self:start}
 .stand .save{order:3;grid-column:1/-1}
 .worn{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.62fr);gap:5px;grid-template-areas:"coat top acc" "coat bottom acc" ". shoes ."}
+.worn:not(:has(.w-outerwear,.w-accessory)){grid-template-columns:0 minmax(0,1fr) 0;gap:5px 0}
 .worn>div{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:0}
 .worn img,.worn svg{flex:0 1 auto;width:100%;height:100%;min-height:0;object-fit:contain}
 .w-top{grid-area:top}.w-bottom{grid-area:bottom}.w-dress{grid-row:1/3;grid-column:2}.w-outerwear{grid-area:coat}.w-shoes{grid-area:shoes}.w-accessory{grid-area:acc}
@@ -110,7 +114,7 @@ input::placeholder{color:#767676}
 
 /* Saved outfits */
 .looks{list-style:none;margin:1.2rem auto 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2rem 20px}
-.looks .mirror{width:100%;border:0;background:var(--tile)}
+.looks .mirror{width:100%;border-color:var(--line)}
 .looks h3{margin-top:.6rem;font-weight:400;overflow-wrap:anywhere}.looks .actions{gap:0 1.2rem}
 .looks .link{color:var(--soft)}.looks .link:hover{color:var(--blue)}
 @media(max-width:799px){.looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 12px}}
@@ -129,7 +133,7 @@ dialog form,dialog[open]{display:grid;gap:1.3rem}
 dialog legend{margin-bottom:.2rem;font-weight:600}.field{font-weight:600}.field input{font-weight:400}
 .photo-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:1.2rem;align-items:center}
 .preview{aspect-ratio:4/5;overflow:hidden;background:var(--tile)}
-.preview img,.preview svg{width:100%;height:100%;object-fit:cover;display:block}.preview svg{padding:12%}
+.preview{border:1px solid var(--line)}.preview img,.preview svg{width:100%;height:100%;object-fit:contain;display:block}.preview svg{padding:12%}
 .photo-row .link{display:block}
 .hint{color:var(--soft);font-size:.875rem;margin-top:.2rem}
 .error{color:#b3121d}.error:empty{display:none}

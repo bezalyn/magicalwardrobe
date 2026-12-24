@@ -2,7 +2,7 @@
 
 A digital closet for your own clothes. Add your pieces, put outfits together, or let the wardrobe surprise you.
 
-Your clothes and photos are saved only in your browser on the device you use. They are never uploaded to this repo. Use **Backup** in the app to save a copy or move to another device.
+The clothes in `photos/` and `js/closet.js` come with the site and are public. Pieces you add in the app, edits and saved outfits stay in your browser on the device you use. Use **Backup** in the app to save a copy or move to another device.
 
 ## Previews and going live
 Hosted on Cloudflare Workers, with no build command. `wrangler.jsonc` holds the settings and `.assetsignore` lists files that stay off the site.

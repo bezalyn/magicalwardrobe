@@ -52,3 +52,13 @@ test('backup: rejects other files and drops unsafe content', () => {
   const r = L.readBackup(JSON.stringify({ app: 'magical-wardrobe', looks: [], items: [null, { id: 'x', type: 'boat' }, { id: 'y', type: 'top', colour: 'zzz', photo: 'data:image/svg+xml;base64,AAAA' }] }));
   assert.equal(r.items.length, 1); assert.equal(r.items[0].photo, null); assert.equal(r.items[0].colour, 'grey');
 });
+test('closet: pieces are valid, unique, and their pictures exist', () => {
+  const C = require('../js/closet.js'), fs = require('node:fs'), path = require('node:path');
+  assert.equal(new Set(C.map(c => c.id)).size, C.length);
+  for (const c of C) assert.ok(fs.existsSync(path.join(__dirname, '..', c.photo)), c.photo);
+  assert.deepEqual(L.readBackup(L.makeBackup(C, [])).items, C);
+});
+test('closet: a removed or edited piece is not added again', () => {
+  const a = it('a', 'top'), b = it('b', 'top'), c = it('c', 'top');
+  assert.deepEqual(L.unseen([a, b, c], [{ ...b, name: 'Edited' }], ['a']).map(i => i.id), ['c']);
+});

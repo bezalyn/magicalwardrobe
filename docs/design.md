@@ -4,7 +4,7 @@
 
 **Goals:** add pieces with a photo, filter by type, colour and season; build and save outfits; "Surprise me" suggestions by occasion and weather; works well on a phone.
 **Not in this version:** accounts, syncing between devices, shopping, live weather.
-**Must not happen:** photos ending up in the public repo; losing clothes without a way back (undo, backup file).
+**Must not happen:** photos added in the app ending up in the public repo; losing clothes without a way back (undo, backup file).
 
 ## Approaches considered
 - **Plain HTML, CSS and JS (chosen):** no build step, Cloudflare serves the repo as it is.
@@ -13,6 +13,7 @@
 
 ## Parts
 - `js/logic.js`: pure rules (filtering, suggestions, backup checks). Tested by `node --test`.
+- `js/closet.js`, `photos/`: the clothes that come with the site, added once to each browser.
 - `js/store.js`: saves to IndexedDB, falls back to memory with a warning.
 - `js/art.js`: drawn garments and hangers.
 - `js/app.js`: the screens.

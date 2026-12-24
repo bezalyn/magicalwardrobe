@@ -94,6 +94,9 @@ const Logic = (() => {
     return { outfit: best.outfit, relaxed: best.outfit.some(i => !fits(i)) };
   }
 
+  /* Clothes that come with the site and that this browser hasn't been given yet. */
+  const unseen = (closet, items, seen) => closet.filter(c => !seen.includes(c.id) && !items.some(i => i.id === c.id));
+
   /* Reads a backup file's text. Throws an Error with a message fit to show. */
   function readBackup(text) {
     let d;
@@ -107,7 +110,7 @@ const Logic = (() => {
       id: i.id, name: str(i.name, 60) || type(i.type).one, type: i.type,
       colour: COLOURS.some(c => c.id === i.colour) ? i.colour : 'grey',
       seasons: tags(i.seasons, SEASONS), occasions: tags(i.occasions, OCCASIONS),
-      photo: typeof i.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(i.photo) ? i.photo : null,
+      photo: typeof i.photo === 'string' && /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|photos\/[a-z0-9_-]+\.jpg)$/.test(i.photo) ? i.photo : null,
       created: Number(i.created) || 0
     }));
     const looks = d.looks.filter(l => l && id(l.id) && Array.isArray(l.pieces)).map(l => ({
@@ -117,6 +120,6 @@ const Logic = (() => {
   }
   const makeBackup = (items, looks) => JSON.stringify({ app: 'magical-wardrobe', version: 1, items, looks });
 
-  return { TYPES, COLOURS, SEASONS, OCCASIONS, WEATHER, MAX_ACCESSORIES, type, colour, filter, toggle, suggest, key, readBackup, makeBackup };
+  return { TYPES, COLOURS, SEASONS, OCCASIONS, WEATHER, MAX_ACCESSORIES, type, colour, filter, toggle, suggest, key, unseen, readBackup, makeBackup };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

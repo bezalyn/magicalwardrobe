@@ -14,5 +14,6 @@ The site is hosted on Cloudflare Workers (project `magicalwardrobe`, settings in
 ## The project
 - Plain HTML, CSS and JavaScript with no build step. See `docs/design.md` for how it fits together.
 - Clothes are saved in each visitor's browser (IndexedDB `magical-wardrobe`, stores `items` and `looks`). Pieces already saved must still load after any change, so keep the ids and field names, or convert the old data.
-- Each preview address has its own empty wardrobe. Real clothes appear only at the live address.
-- Never commit photos of the owner's clothes or a backup file: the repo is public.
+- The owner asked for her clothes to be part of the site: pictures in `photos/`, details in `js/closet.js`. Each piece is copied into a browser once, by id, so never reuse or rename an id.
+- Edits, added pieces and saved outfits stay in that browser, separately for each address.
+- The repo and site are public. Commit only photos the owner has asked to have on the site, with their metadata removed. Never commit a backup file.

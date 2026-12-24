@@ -12,7 +12,7 @@
   let ask = { occasion: '', weather: 'any' }, idea = null, recent = [], busy = false;
 
   /* ---------- shared pieces of screen ---------- */
-  const pic = i => i.photo ? `<img src="${esc(i.photo)}" alt="">` : Art.garment(i.type, i.colour);
+  const pic = i => i.photo ? `<img src="${esc(i.photo)}" alt="" loading="lazy" decoding="async">` : Art.garment(i.type, i.colour);
   const chips = (name, options, on, kind = 'radio') => options.map(([v, label]) =>
     `<label class="chip"><input type="${kind}" name="${name}" value="${v}" ${(Array.isArray(on) ? on.includes(v) : on === v) ? 'checked' : ''}><span>${label}</span></label>`).join('');
   const names = o => { const n = o.map(i => i.name); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n.at(-1); };
@@ -268,6 +268,11 @@
   (async () => {
     saving = await Store.open();
     try { [items, looks] = await Promise.all([Store.all('items'), Store.all('looks')]); } catch { saving = false; }
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem('closet-seen')) || []; } catch {}
+    const fresh = Logic.unseen(CLOSET, items, seen);
+    if (fresh.length && await keep(() => Store.put('items', ...fresh))) items = [...items, ...fresh];
+    try { localStorage.setItem('closet-seen', JSON.stringify([...new Set([...seen, ...CLOSET.map(c => c.id)])])); } catch {}
     draw(true);
     if (!saving) toast('This browser is blocking storage, so your clothes will be gone when you close the page.');
   })();

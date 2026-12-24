@@ -7,7 +7,7 @@
 **Must not happen:** photos ending up in the public repo; losing clothes without a way back (undo, backup file).
 
 ## Approaches considered
-- **Plain HTML, CSS and JS (chosen):** no build step, GitHub Pages serves the repo as it is.
+- **Plain HTML, CSS and JS (chosen):** no build step, Cloudflare Pages serves the repo as it is.
 - Framework (React/Vite): needs a build pipeline for a small app.
 - Backend with accounts: gives syncing, but costs money and holds private photos.
 

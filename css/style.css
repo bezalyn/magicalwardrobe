@@ -33,7 +33,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;p
 .tools{display:flex;gap:.25rem;flex:none}
 
 /* The wardrobe */
-.cabinet{position:relative;overflow:hidden;perspective:1800px}
+.cabinet{position:relative;overflow:hidden;overflow:clip;perspective:1800px}
 .inside{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;padding:1.4rem var(--side) 3rem}
 .inside>*{max-width:1240px;margin-inline:auto}
 .shut .inside{visibility:hidden}
